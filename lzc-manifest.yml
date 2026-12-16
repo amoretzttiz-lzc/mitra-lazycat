@@ -1,0 +1,32 @@
+application:
+  subdomain: mitra
+  background_task: true
+  multi_instance: false
+  public_path:
+    - /
+  upstreams:
+    - location: /
+      backend: http://mitra:3000/
+services:
+  mitra:
+    image: ghcr.io/a11delavar/mitra:latest@sha256:f5165dca875cb42408a6572019b6ccf3a61b86b3368e504c50ce108e82357b41
+    environment:
+      - TZ=Asia/Shanghai
+    binds:
+      - /lzcapp/var/mitra:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - require('http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+usage: |
+  Mitra 是一体化自托管日历与任务规划工具，支持事件与待办统一时间线、习惯例程、
+  CalDAV / Google / Apple / Notion / TickTick / Tempo 双向同步及 Webhook / Apprise / ntfy 提醒推送。
+
+  【数据目录】
+  数据库、配置与附件保存在 /lzcapp/var/mitra，覆盖升级不丢数据；镜像直连官方 ghcr.io/a11delavar/mitra。

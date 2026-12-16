@@ -1,0 +1,46 @@
+name: LazyCat Mitra Auto Build & Release
+
+on:
+  schedule:
+    # 每日错峰检查上游镜像摘要更新（UTC 05:25 / 北京时间 13:25）
+    - cron: "25 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "仅演练计算变更，不修改仓库或创建 Release"
+        type: boolean
+        required: false
+        default: false
+      test-translate:
+        description: "强制测试双语更新说明自动生成（可配合 dry-run 演练）"
+        type: boolean
+        required: false
+        default: false
+      force-publish:
+        description: "即使未检测到版本变更，也执行完整发版/商店对账流程"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  lazycat:
+    uses: amoretzttiz-lzc/.github/.github/workflows/lazycat-bilingual.yml@main
+    with:
+      config: .github/lazycat-action.yml
+      dry-run: ${{ inputs.dry-run || false }}
+      test-translate: ${{ inputs.test-translate || false }}
+      force-publish: ${{ inputs.force-publish || false }}
+    secrets:
+      APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
+      APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
+      APP_ID: ${{ secrets.APP_ID }}
+      PRIVATE_STORE_GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+      LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}

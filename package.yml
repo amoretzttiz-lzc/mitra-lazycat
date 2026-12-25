@@ -1,5 +1,5 @@
 package: community.lazycat.app.mitra
-version: "0.9.0"
+version: 0.9.1
 name: Mitra
 description: "One calendar to plan your events and tasks, with CalDAV/Google/Apple/Notion/TickTick/Tempo sync and native MCP/reminder integrations."
 min_os_version: "1.5.0"
